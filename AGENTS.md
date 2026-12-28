@@ -49,26 +49,32 @@ Pika-Experiments/
 
 | Folder | Public name | Status | Stack | Maintainer notes |
 |---|---|---|---|---|
-| `generative-ui/` | **Generative UI** | ✅ live on `main` | Node 18+, browser, OpenAI Realtime, Pika MCP, optional Google OAuth | Built by the Pika team. Apache-2.0 like the other Pika-Labs repos. Upstream is `rus-jpg/voice-stage-pika`. See "Sync log" below. |
+| `generative-ui/` | **Generative UI** | ✅ live on `main` | Node 18+, browser, OpenAI Realtime, Pika MCP, optional Google OAuth | Built by the Pika team. Apache-2.0 like the other Pika-Labs repos. Upstream is `voice-stage-pika`. See "Sync log" below. |
 
 ## Sync log — `generative-ui/`
 
-> Folder was named `voice-stage-pika/` on 2026-05-25; renamed to `generative-ui/` on 2026-05-26 when the product naming finalized. Upstream repo at `rus-jpg/voice-stage-pika` keeps its name (it's the technical identifier we sync from).
+> Folder was named `voice-stage-pika/` on 2026-05-25; renamed to `generative-ui/` on 2026-05-26 when the product naming finalized. The upstream repository keeps its original name.
 
 | Date | Upstream commit | Public commit | Summary |
 |---|---|---|---|
 | 2026-05-25 | `02b6a63` *Polish voice stage experience* | initial | First public push. README, SECURITY, LICENSE, AGENTS.md, scrubbed env files. |
 | 2026-05-26 | `19950bb` *Refine stage layout system* | `0f5e844` | Stage history (back/forward + animated media transitions), reduced-motion support, theme guidance added to `STAGE_LAYOUT_PROMPT`, minor menu cleanup. UX-only — no new env vars, no new endpoints, no new files, no new deps. |
-| 2026-05-26 | *(no upstream change)* | this commit | Rename: `voice-stage-pika/` → `generative-ui/`. Root + subfolder READMEs rewritten with team-approved copy (Lindsay's root tagline, Rus's product description). Hero banner images removed pending a real demo still from Monica. |
+| 2026-05-26 | *(no upstream change)* | this commit | Rename: `voice-stage-pika/` → `generative-ui/`. Root + subfolder READMEs rewritten with team-approved copy. Hero banner images removed pending a real demo still. |
 
 **When pulling future upstream commits:**
 
+Run from the root of your public checkout. Set `VSP_UPSTREAM_URL` to the
+maintainer-confirmed clone URL for `voice-stage-pika`. Keep personal account
+names out of this file so the identifier check below passes.
+
 ```bash
-# 1) clone upstream into /tmp
-git clone https://github.com/rus-jpg/voice-stage-pika.git /tmp/upstream-vsp
+# 1) clone into a fresh temporary directory
+: "${VSP_UPSTREAM_URL:?Set VSP_UPSTREAM_URL to the upstream clone URL}"
+upstream_dir=$(mktemp -d) || exit 1
+git clone -- "$VSP_UPSTREAM_URL" "$upstream_dir" || exit 1
 
 # 2) diff against the last upstream commit listed above
-(cd /tmp/upstream-vsp && git diff <last-upstream-sha>..HEAD)
+git -C "$upstream_dir" diff 19950bb..HEAD || exit 1  # update the SHA after each sync
 
 # 3) sanity-check for: new env vars, new endpoints, new files, new dependencies,
 #    new secret surface. Update generative-ui/.env.example and the README's
@@ -79,7 +85,7 @@ git clone https://github.com/rus-jpg/voice-stage-pika.git /tmp/upstream-vsp
 rsync -av --delete \
   --exclude='.git' --exclude='.env' --exclude='.pika-token.json' \
   --exclude='.google-token.json' --exclude='IDENTITY.md' --exclude='node_modules' \
-  /tmp/upstream-vsp/ /home/ke/pika-experiments/generative-ui/
+  "$upstream_dir/" ./generative-ui/
 
 # 5) re-run the pre-push checklist (below). If clean, append a row to the
 #    sync log table and commit.
@@ -137,12 +143,12 @@ Pick one, mark `in-progress (codex|claude)` next to it before starting, and remo
 
 ## How to push
 
+Maintainers with write access only. External contributors should push a topic branch to their fork and open a pull request.
+
 ```bash
-cd /home/ke/pika-experiments
+cd "$(git rev-parse --show-toplevel)" || exit 1
 # run the pre-push checklist above
 git add -A
 git commit -m "<conventional commit message>"
 git push origin main
 ```
-
-Repo is already created at `https://github.com/Pika-Labs/Pika-Experiments`; `gh auth status` confirms the active token has push rights to the org.
